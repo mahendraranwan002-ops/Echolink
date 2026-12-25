@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EchoLine</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --panel: #131c24;
+      --panel-2: #1a2530;
+      --text: #eef3f7;
+      --muted: #8fa1b3;
+      --accent: #00b894;
+      --accent-dark: #00997a;
+      --danger: #e74c3c;
+      --mine: #005c4b;
+      --theirs: #1f2c34;
+      --border: #243340;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; border: none; border-radius: 10px; }
+    input { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 15px; outline: none; width: 100%; }
+    input:focus { border-color: var(--accent); }
+
+    .hidden { display: none !important; }
+
+    /* Auth / Gate screens */
+    .center-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .brand { font-size: 26px; font-weight: 700; color: var(--accent); text-align: center; letter-spacing: 0.5px; }
+    .sub { color: var(--muted); font-size: 13px; text-align: center; }
+    .btn-primary { background: var(--accent); color: #041511; font-weight: 700; padding: 12px; font-size: 15px; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: var(--panel-2); color: var(--text); padding: 10px 14px; border: 1px solid var(--border); font-size: 14px; }
+    .btn-danger { background: var(--danger); color: #fff; font-weight: 600; padding: 10px 14px; font-size: 14px; }
+    .err { color: #ff7675; font-size: 13px; text-align: center; min-height: 16px; }
+    .link-btn { background: none; color: var(--accent); font-size: 13px; text-align: center; padding: 4px; }
+
+    /* Main App Shell */
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; gap: 6px; }
+    .icon-btn { background: var(--panel-2); color: var(--text); padding: 8px 11px; font-size: 14px; border: 1px solid var(--border); border-radius: 10px; }
+    .icon-btn.call { background: var(--accent); color: #041511; border-color: var(--accent); font-weight: 700; }
+
+    /* Contacts list */
+    .list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .user-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .user-item:active { background: var(--panel-2); }
+    .user-email { font-size: 15px; font-weight: 600; word-break: break-all; }
+    .badge { font-size: 11px; background: rgba(0, 184, 148, 0.18); color: var(--accent); padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+
+    /* Chat area */
+    .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 80%; padding: 9px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; }
+    .msg.mine { align-self: flex-end; background: var(--mine); border-bottom-right-radius: 4px; }
+    .msg.theirs { align-self: flex-start; background: var(--theirs); border-bottom-left-radius: 4px; }
+    .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; max-height: 280px; }
+    .msg-time { font-size: 10.5px; color: rgba(255,255,255,0.6); text-align: right; margin-top: 4px; }
+    .composer { background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+    .composer input[type="text"] { flex: 1; padding: 10px 12px; }
+
+    /* Modal / Admin */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 85dvh; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
+    .admin-row { display: flex; gap: 8px; }
+    .allow-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 300px; }
+
+    /* Call Screen */
+    .call-box { text-align: center; gap: 16px; align-items: center; }
+    .call-avatar { width: 72px; height: 72px; border-radius: 50%; background: rgba(0,184,148,0.2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .call-status { color: var(--accent); font-weight: 600; font-size: 14px; }
+    .call-btns { display: flex; gap: 12px; justify-content: center; width: 100%; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="center-screen">
+    <div class="card">
+      <div class="brand">EchoLine</div>
+      <div class="sub">Private Encrypted Access Only</div>
+      <input id="emailInput" type="email" placeholder="Email address" autocomplete="email" />
+      <input id="passInput" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password" />
+      <div id="authErr" class="err"></div>
+      <button id="authSubmitBtn" class="btn-primary">Sign In</button>
+      <button id="authToggleBtn" class="link-btn">Naya account banana hai? Sign Up</button>
+    </div>
+  </div>
+
+  <!-- NOT ALLOWED SCREEN -->
+  <div id="blockedScreen" class="center-screen hidden">
+    <div class="card" style="text-align:center;">
+      <div class="brand" style="color:var(--danger);">Access Restricted</div>
+      <div class="sub">Aapka email abhi Admin Allowlist mein nahi hai:</div>
+      <div id="blockedEmail" style="font-weight:700; word-break:break-all;"></div>
+      <div class="sub">Admin se apna email allow karwane ke baad refresh karein.</div>
+      <button id="blockedLogoutBtn" class="btn-secondary">Logout</button>
+    </div>
+  </div>
+
+  <!-- HOME / CONTACTS SCREEN -->
+  <div id="homeScreen" class="hidden" style="display:flex; flex-direction:column; height:100dvh;">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" style="color:var(--accent);">EchoLine</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openAdminBtn" class="icon-btn hidden">Admin</button>
+        <button id="logoutBtn" class="icon-btn">Logout</button>
+      </div>
+    </div>
+    <div class="list" id="contactsList">
+      <div class="sub" style="padding:20px;">Loading users...</div>
+    </div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div id="chatScreen" class="hidden" style="display:flex; flex-direction:column; height:100dvh;">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button id="backHomeBtn" class="icon-btn">←</button>
+        <span id="chatPeerTitle" class="topbar-title">Chat</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="voiceCallBtn" class="icon-btn call">📞 Call</button>
+      </div>
+    </div>
+    <div id="messagesList" class="messages"></div>
+    <div class="composer">
+      <input id="mediaInput" type="file" accept="image/*,video/*" class="hidden" />
+      <button id="attachBtn" class="icon-btn" title="Photo/Video">📎</button>
+      <input id="msgInput" type="text" placeholder="Message likho..." />
+      <button id="sendBtn" class="btn-primary" style="padding:10px 14px;">Send</button>
+    </div>
+  </div>
+
+  <!-- ADMIN ALLOWLIST MODAL -->
+  <div id="adminModal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Admin Allowlist</span>
+        <button id="closeAdminBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="sub" style="text-align:left;">Sirf yahan listed emails hi EchoLine access kar sakenge.</div>
+      <div class="admin-row">
+        <input id="allowEmailInput" type="email" placeholder="user@gmail.com" />
+        <button id="addAllowBtn" class="btn-primary" style="white-space:nowrap;">Add</button>
+      </div>
+      <div id="allowListContainer" class="allow-list"></div>
+    </div>
+  </div>
+
+  <!-- CALL MODAL -->
+  <div id="callModal" class="overlay hidden">
+    <div class="modal call-box">
+      <div class="call-avatar">📞</div>
+      <div id="callPeerName" style="font-size:18px; font-weight:700;"></div>
+      <div id="callStatus" class="call-status">Connecting...</div>
+      <div id="callTimer" class="sub">00:00</div>
+      <audio id="remoteAudio" autoplay playsinline></audio>
+      <div class="call-btns">
+        <button id="answerCallBtn" class="btn-primary hidden">Answer</button>
+        <button id="muteBtn" class="btn-secondary hidden">Mute</button>
+        <button id="hangupBtn" class="btn-danger">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase, ref, set, get, push, remove, onValue, off, onChildAdded, update
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const ADMIN_EMAIL = "mahendraranwan002@gmail.com".toLowerCase().trim();
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD_JvxO4FB86PkdEzmSv0-fCsMd0_mqaYo",
+      authDomain: "echoline-bc82b.firebaseapp.com",
+      databaseURL: "https://echoline-bc82b-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "echoline-bc82b",
+      storageBucket: "echoline-bc82b.firebasestorage.app",
+      messagingSenderId: "265166730288",
+      appId: "1:265166730288:web:6b5d4ad86e241ece7d29f5",
+      measurementId: "G-7CQWNR72J0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const ICE_SERVERS = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+    // Helpers
+    const $ = (id) => document.getElementById(id);
+    const emailKey = (email) => email.toLowerCase().trim().replace(/\./g, ",");
+    const makeRoomId = (e1, e2) => [emailKey(e1), emailKey(e2)].sort().join("__");
+    const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    // State
+    let isSignUp = false;
+    let currentUser = null;
+    let currentPeerEmail = null;
+    let currentRoomId = null;
+    let msgListenerRef = null;
+    let allowlistCache = {};
+
+    // WebRTC State
+    let pc = null;
+    let localStream = null;
+    let activeCallRoom = null;
+    let callTimerInt = null;
+    let callSeconds = 0;
+    let isMuted = false;
+
+    // UI Switch
+    function showScreen(name) {
+      ["authScreen", "blockedScreen", "homeScreen", "chatScreen"].forEach(s => $(s).classList.add("hidden"));
+      $(name).classList.remove("hidden");
+    }
+
+    // Auth toggle
+    $("authToggleBtn").onclick = () => {
+      isSignUp = !isSignUp;
+      $("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
+      $("authToggleBtn").textContent = isSignUp ? "Pehle se account hai? Sign In" : "Naya account banana hai? Sign Up";
+      $("authErr").textContent = "";
+    };
+
+    $("authSubmitBtn").onclick = async () => {
+      const email = $("emailInput").value.trim().toLowerCase();
+      const pass = $("passInput").value;
+      $("authErr").textContent = "";
+      if (!email || pass.length < 6) {
+        $("authErr").textContent = "Valid email aur min 6 character password daalo.";
+        return;
+      }
+      try {
+        if (isSignUp) {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (e) {
+        $("authErr").textContent = e.message.replace("Firebase:", "").trim();
+      }
+    };
+
+    $("logoutBtn").onclick = () => signOut(auth);
+    $("blockedLogoutBtn").onclick = () => signOut(auth);
+
+    // Auth State Listener
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        if (msgListenerRef) { off(msgListenerRef); msgListenerRef = null; }
+        showScreen("authScreen");
+        return;
+      }
+      currentUser = user;
+      const myEmail = user.email.toLowerCase();
+      const myKey = emailKey(myEmail);
+      const isAdmin = myEmail === ADMIN_EMAIL;
+
+      if (isAdmin) {
+        await set(ref(db, `allowlist/${myKey}`), { email: myEmail, role: "admin", addedAt: Date.now() });
+      }
+
+      const allowSnap = await get(ref(db, `allowlist/${myKey}`));
+      if (!allowSnap.exists() && !isAdmin) {
+        $("blockedEmail").textContent = myEmail;
+        showScreen("blockedScreen");
+        return;
+      }
+
+      $("openAdminBtn").classList.toggle("hidden", !isAdmin);
+      showScreen("homeScreen");
+      watchAllowlist();
+      watchIncomingCalls(myEmail);
+    });
+
+    // Contacts & Allowlist
+    function watchAllowlist() {
+      onValue(ref(db, "allowlist"), (snap) => {
+        allowlistCache = snap.val() || {};
+        renderContacts();
+        renderAdminList();
+      });
+    }
+
+    function renderContacts() {
+      const list = $("contactsList");
+      list.innerHTML = "";
+      const myEmail = currentUser?.email.toLowerCase();
+      const others = Object.values(allowlistCache).filter(u => u.email.toLowerCase() !== myEmail);
+      if (others.length === 0) {
+        list.innerHTML = `<div class="sub" style="padding:24px;">Abhi koi aur user added nahi hai.<br/>Admin button se user ka email add karein.</div>`;
+        return;
+      }
+      others.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "user-item";
+        div.innerHTML = `<div class="user-email">${u.email}</div><span class="badge">Chat</span>`;
+        div.onclick = () => openChat(u.email);
+        list.appendChild(div);
+      });
+    }
+
+    // Admin Modal
+    $("openAdminBtn").onclick = () => $("adminModal").classList.remove("hidden");
+    $("closeAdminBtn").onclick = () => $("adminModal").classList.add("hidden");
+    $("addAllowBtn").onclick = async () => {
+      const em = $("allowEmailInput").value.trim().toLowerCase();
+      if (!em || !em.includes("@")) return;
+      await set(ref(db, `allowlist/${emailKey(em)}`), { email: em, role: "member", addedAt: Date.now() });
+      $("allowEmailInput").value = "";
+    };
+
+    function renderAdminList() {
+      const box = $("allowListContainer");
+      box.innerHTML = "";
+      Object.entries(allowlistCache).forEach(([k, u]) => {
+        const row = document.createElement("div");
+        row.className = "user-item";
+        row.style.padding = "10px";
+        const emailSpan = document.createElement("span");
+        emailSpan.className = "user-email";
+        emailSpan.style.fontSize = "13px";
+        emailSpan.textContent = u.email;
+        row.appendChild(emailSpan);
+
+        if (u.email.toLowerCase() === ADMIN_EMAIL) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = "ADMIN";
+          row.appendChild(b);
+        } else {
+          const del = document.createElement("button");
+          del.className = "btn-danger";
+          del.style.padding = "6px 10px";
+          del.textContent = "Remove";
+          del.onclick = () => remove(ref(db, `allowlist/${k}`));
+          row.appendChild(del);
+        }
+        box.appendChild(row);
+      });
+    }
+
+    // Chat
+    function openChat(peerEmail) {
+      currentPeerEmail = peerEmail.toLowerCase();
+      currentRoomId = makeRoomId(currentUser.email, currentPeerEmail);
+      $("chatPeerTitle").textContent = currentPeerEmail;
+      $("messagesList").innerHTML = "";
+      showScreen("chatScreen");
+
+      if (msgListenerRef) off(msgListenerRef);
+      msgListenerRef = ref(db, `chats/${currentRoomId}/messages`);
+      onChildAdded(msgListenerRef, (snap) => {
+        const m = snap.val();
+        if (!m) return;
+        appendMessage(m);
+      });
+    }
+
+    $("backHomeBtn").onclick = () => {
+      if (msgListenerRef) { off(msgListenerRef); msgListenerRef = null; }
+      currentPeerEmail = null;
+      currentRoomId = null;
+      showScreen("homeScreen");
+    };
+
+    function appendMessage(m) {
+      const box = $("messagesList");
+      const isMine = m.sender === currentUser.email.toLowerCase();
+      const div = document.createElement("div");
+      div.className = `msg ${isMine ? "mine" : "theirs"}`;
+
+      if (m.type === "image" && m.data) {
+        const img = document.createElement("img");
+        img.src = m.data;
+        div.appendChild(img);
+      } else if (m.type === "video" && m.data) {
+        const vid = document.createElement("video");
+        vid.src = m.data;
+        vid.controls = true;
+        vid.playsInline = true;
+        div.appendChild(vid);
+      } else {
+        const txt = document.createElement("div");
+        txt.textContent = m.text || "";
+        div.appendChild(txt);
+      }
+
+      const tm = document.createElement("div");
+      tm.className = "msg-time";
+      tm.textContent = fmtTime(m.ts || Date.now());
+      div.appendChild(tm);
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = $("msgInput").value.trim();
+      if (!text || !currentRoomId) return;
+      $("msgInput").value = "";
+      await push(ref(db, `chats/${currentRoomId}/messages`), {
+        sender: currentUser.email.toLowerCase(),
+        type: "text",
+        text,
+        ts: Date.now()
+      });
+    }
+
+    $("sendBtn").onclick = sendMessage;
+    $("msgInput").onkeydown = (e) => { if (e.key === "Enter") sendMessage(); };
+
+    // Photo / Video Share
+    $("attachBtn").onclick = () => $("mediaInput").click();
+    $("mediaInput").onchange = (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !currentRoomId) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        alert("File 2.5 MB se chhoti rakho (free plan fast transfer ke liye).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const type = file.type.startsWith("video/") ? "video" : "image";
+        await push(ref(db, `chats/${currentRoomId}/messages`), {
+          sender: currentUser.email.toLowerCase(),
+          type,
+          data: reader.result,
+          ts: Date.now()
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // ===== WebRTC Voice Call =====
+    function startTimer() {
+      stopTimer();
+      callSeconds = 0;
+      $("callTimer").textContent = "00:00";
+      callTimerInt = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+        const s = String(callSeconds % 60).padStart(2, "0");
+        $("callTimer").textContent = `${m}:${s}`;
+      }, 1000);
+    }
+    function stopTimer() {
+      if (callTimerInt) clearInterval(callTimerInt);
+      callTimerInt = null;
+    }
+
+    function openCallUI(peer, status, isIncoming) {
+      $("callPeerName").textContent = peer;
+      $("callStatus").textContent = status;
+      $("answerCallBtn").classList.toggle("hidden", !isIncoming);
+      $("muteBtn").classList.toggle("hidden", isIncoming);
+      $("callModal").classList.remove("hidden");
+    }
+
+    async function cleanupCall(clearDb = true) {
+      stopTimer();
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      if (clearDb && activeCallRoom) {
+        await remove(ref(db, `calls/${activeCallRoom}`));
+      }
+      activeCallRoom = null;
+      isMuted = false;
+      $("muteBtn").textContent = "Mute";
+      $("callModal").classList.add("hidden");
+    }
+
+    $("muteBtn").onclick = () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      $("muteBtn").textContent = isMuted ? "Unmute" : "Mute";
+    };
+
+    $("hangupBtn").onclick = () => cleanupCall(true);
+
+    // Outgoing Call
+    $("voiceCallBtn").onclick = async () => {
+      if (!currentRoomId || !currentPeerEmail) return;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch {
+        alert("Mic permission allow karein!");
+        return;
+      }
+      activeCallRoom = currentRoomId;
+      openCallUI(currentPeerEmail, "Calling...", false);
+
+      pc = new RTCPeerConnection(ICE_SERVERS);
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      pc.ontrack = (e) => { $("remoteAudio").srcObject = e.streams[0]; };
+
+      const callRef = ref(db, `calls/${activeCallRoom}`);
+      await remove(callRef);
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && activeCallRoom) {
+          push(ref(db, `calls/${activeCallRoom}/callerCandidates`), e.candidate.toJSON());
+        }
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await set(callRef, {
+        from: currentUser.email.toLowerCase(),
+        to: currentPeerEmail,
+        status: "ringing",
+        offer: { type: offer.type, sdp: offer.sdp }
+      });
+
+      onValue(callRef, async (snap) => {
+        const data = snap.val();
+        if (!data) { cleanupCall(false); return; }
+        if (data.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          $("callStatus").textContent = "Connected";
+          startTimer();
+        }
+      });
+
+      onChildAdded(ref(db, `calls/${activeCallRoom}/calleeCandidates`), async (snap) => {
+        if (pc && snap.val()) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(snap.val())); } catch {}
+        }
+      });
+    };
+
+    // Incoming Call Listener
+    function watchIncomingCalls(myEmail) {
+      onValue(ref(db, "calls"), (snap) => {
+        const all = snap.val() || {};
+        if (activeCallRoom) return;
+        for (const [roomId, c] of Object.entries(all)) {
+          if (c && c.to === myEmail && c.status === "ringing" && c.offer) {
+            activeCallRoom = roomId;
+            openCallUI(c.from, "Incoming Voice Call...", true);
+
+            $("answerCallBtn").onclick = async () => {
+              try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              } catch {
+                alert("Mic permission allow karein!");
+                cleanupCall(true);
+                return;
+              }
+              $("answerCallBtn").classList.add("hidden");
+              $("muteBtn").classList.remove("hidden");
+              $("callStatus").textContent = "Connecting...";
+
+              pc = new RTCPeerConnection(ICE_SERVERS);
+              localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+              pc.ontrack = (e) => { $("remoteAudio").srcObject = e.streams[0]; };
+
+              pc.onicecandidate = (e) => {
+                if (e.candidate && activeCallRoom) {
+                  push(ref(db, `calls/${activeCallRoom}/calleeCandidates`), e.candidate.toJSON());
+                }
+              };
+
+              await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              await update(ref(db, `calls/${roomId}`), {
+                status: "connected",
+                answer: { type: answer.type, sdp: answer.sdp }
+              });
+
+              onChildAdded(ref(db, `calls/${roomId}/callerCandidates`), async (s) => {
+                if (pc && s.val()) {
+                  try { await pc.addIceCandidate(new RTCIceCandidate(s.val())); } catch {}
+                }
+              });
+
+              onValue(ref(db, `calls/${roomId}`), (s) => {
+                if (!s.exists()) cleanupCall(false);
+              });
+
+              $("callStatus").textContent = "Connected";
+              startTimer();
+            };
+            break;
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
