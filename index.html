@@ -40,10 +40,13 @@
     .link-btn { background: none; color: var(--accent); font-size: 13px; text-align: center; padding: 4px; }
 
     /* Main App Shell */
-    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .topbar-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .topbar-actions { display: flex; gap: 6px; }
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .peer-meta { display: flex; flex-direction: column; min-width: 0; }
+    .topbar-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .peer-status { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 15px; }
+    .peer-status.online { color: var(--accent); font-weight: 600; }
+    .topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .icon-btn { background: var(--panel-2); color: var(--text); padding: 8px 11px; font-size: 14px; border: 1px solid var(--border); border-radius: 10px; }
     .icon-btn.call { background: var(--accent); color: #041511; border-color: var(--accent); font-weight: 700; }
 
@@ -51,31 +54,48 @@
     .list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .user-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .user-item:active { background: var(--panel-2); }
-    .user-email { font-size: 15px; font-weight: 600; word-break: break-all; }
-    .badge { font-size: 11px; background: rgba(0, 184, 148, 0.18); color: var(--accent); padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+    .user-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .user-email-row { display: flex; align-items: center; gap: 7px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #5a6c7d; flex-shrink: 0; }
+    .status-dot.online { background: var(--accent); box-shadow: 0 0 6px rgba(0, 184, 148, 0.7); }
+    .user-email { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-sub { font-size: 11.5px; color: var(--muted); padding-left: 16px; }
+    .user-sub.online { color: var(--accent); }
+    .badge { font-size: 11px; background: rgba(0, 184, 148, 0.18); color: var(--accent); padding: 3px 8px; border-radius: 99px; font-weight: 600; flex-shrink: 0; }
 
     /* Chat area */
     .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { max-width: 80%; padding: 9px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; }
+    .msg { max-width: 82%; padding: 9px 12px 7px; border-radius: 12px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; position: relative; }
     .msg.mine { align-self: flex-end; background: var(--mine); border-bottom-right-radius: 4px; }
     .msg.theirs { align-self: flex-start; background: var(--theirs); border-bottom-left-radius: 4px; }
     .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; max-height: 280px; }
-    .msg-time { font-size: 10.5px; color: rgba(255,255,255,0.6); text-align: right; margin-top: 4px; }
+    .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .msg-time { font-size: 10.5px; color: rgba(255,255,255,0.62); }
+    .del-btn { background: none; color: rgba(255,255,255,0.55); font-size: 12px; padding: 0 2px; line-height: 1; border-radius: 4px; }
+    .del-btn:hover, .del-btn:active { color: #ff7675; }
     .composer { background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
     .composer input[type="text"] { flex: 1; padding: 10px 12px; }
 
     /* Modal / Admin */
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 85dvh; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
     .admin-row { display: flex; gap: 8px; }
     .allow-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 300px; }
 
-    /* Call Screen */
-    .call-box { text-align: center; gap: 16px; align-items: center; }
-    .call-avatar { width: 72px; height: 72px; border-radius: 50%; background: rgba(0,184,148,0.2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 30px; }
-    .call-status { color: var(--accent); font-weight: 600; font-size: 14px; }
-    .call-btns { display: flex; gap: 12px; justify-content: center; width: 100%; margin-top: 6px; }
+    /* Call Screen (Voice + Video) */
+    .call-overlay { position: fixed; inset: 0; background: #070c10; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 16px 28px; }
+    .video-stage { position: relative; width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 16px; overflow: hidden; background: #0f171e; border: 1px solid var(--border); margin: 12px 0; }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #000; }
+    #localVideo { position: absolute; right: 12px; bottom: 12px; width: 106px; height: 148px; object-fit: cover; border-radius: 12px; border: 2px solid var(--accent); background: #111; transform: scaleX(-1); z-index: 5; }
+    .audio-avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .call-avatar { width: 88px; height: 88px; border-radius: 50%; background: rgba(0,184,148,0.2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+    .call-top { text-align: center; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+    .call-peer { font-size: 18px; font-weight: 700; word-break: break-all; }
+    .call-status { color: var(--accent); font-weight: 600; font-size: 13.5px; }
+    .call-timer { color: var(--muted); font-size: 13px; }
+    .call-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 420px; }
+    .call-controls button { min-width: 92px; padding: 12px 14px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -125,10 +145,14 @@
     <div class="topbar">
       <div class="topbar-left">
         <button id="backHomeBtn" class="icon-btn">←</button>
-        <span id="chatPeerTitle" class="topbar-title">Chat</span>
+        <div class="peer-meta">
+          <span id="chatPeerTitle" class="topbar-title">Chat</span>
+          <span id="chatPeerStatus" class="peer-status"></span>
+        </div>
       </div>
       <div class="topbar-actions">
-        <button id="voiceCallBtn" class="icon-btn call">📞 Call</button>
+        <button id="voiceCallBtn" class="icon-btn call" title="Voice Call">📞</button>
+        <button id="videoCallBtn" class="icon-btn call" title="Video Call">📹</button>
       </div>
     </div>
     <div id="messagesList" class="messages"></div>
@@ -156,19 +180,29 @@
     </div>
   </div>
 
-  <!-- CALL MODAL -->
-  <div id="callModal" class="overlay hidden">
-    <div class="modal call-box">
-      <div class="call-avatar">📞</div>
-      <div id="callPeerName" style="font-size:18px; font-weight:700;"></div>
+  <!-- VOICE & VIDEO CALL SCREEN -->
+  <div id="callModal" class="call-overlay hidden">
+    <div class="call-top">
+      <div id="callPeerName" class="call-peer"></div>
       <div id="callStatus" class="call-status">Connecting...</div>
-      <div id="callTimer" class="sub">00:00</div>
-      <audio id="remoteAudio" autoplay playsinline></audio>
-      <div class="call-btns">
-        <button id="answerCallBtn" class="btn-primary hidden">Answer</button>
-        <button id="muteBtn" class="btn-secondary hidden">Mute</button>
-        <button id="hangupBtn" class="btn-danger">End Call</button>
+      <div id="callTimer" class="call-timer">00:00</div>
+    </div>
+
+    <div class="video-stage">
+      <video id="remoteVideo" autoplay playsinline class="hidden"></video>
+      <video id="localVideo" autoplay playsinline muted class="hidden"></video>
+      <div id="audioAvatarWrap" class="audio-avatar-wrap">
+        <div class="call-avatar" id="callAvatarIcon">📞</div>
+        <div class="sub" id="callModeLabel">Voice Call</div>
       </div>
+      <audio id="remoteAudio" autoplay playsinline></audio>
+    </div>
+
+    <div class="call-controls">
+      <button id="answerCallBtn" class="btn-primary hidden">Answer</button>
+      <button id="muteBtn" class="btn-secondary hidden">Mute</button>
+      <button id="camBtn" class="btn-secondary hidden">Cam Off</button>
+      <button id="hangupBtn" class="btn-danger">End Call</button>
     </div>
   </div>
 
@@ -179,7 +213,8 @@
       signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getDatabase, ref, set, get, push, remove, onValue, off, onChildAdded, update
+      getDatabase, ref, set, get, push, remove, onValue, off,
+      onChildAdded, onChildRemoved, update, onDisconnect, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_EMAIL = "mahendraranwan002@gmail.com".toLowerCase().trim();
@@ -207,21 +242,40 @@
     const makeRoomId = (e1, e2) => [emailKey(e1), emailKey(e2)].sort().join("__");
     const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+    function fmtLastSeen(ts) {
+      if (!ts) return "Offline";
+      const d = new Date(ts);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      if (sameDay) return `Last seen ${fmtTime(ts)}`;
+      return `Last seen ${d.toLocaleDateString([], { day: "numeric", month: "short" })} ${fmtTime(ts)}`;
+    }
+
     // State
     let isSignUp = false;
     let currentUser = null;
     let currentPeerEmail = null;
     let currentRoomId = null;
     let msgListenerRef = null;
+    let typingListenerRef = null;
+    let typingTimer = null;
+    let peerIsTyping = false;
     let allowlistCache = {};
+    let presenceCache = {};
+    let connectedRef = null;
 
     // WebRTC State
     let pc = null;
     let localStream = null;
     let activeCallRoom = null;
+    let activeCallRef = null;
+    let callerCandRef = null;
+    let calleeCandRef = null;
+    let activeCallType = "audio";
     let callTimerInt = null;
     let callSeconds = 0;
     let isMuted = false;
+    let isCamOff = false;
 
     // UI Switch
     function showScreen(name) {
@@ -256,14 +310,27 @@
       }
     };
 
-    $("logoutBtn").onclick = () => signOut(auth);
-    $("blockedLogoutBtn").onclick = () => signOut(auth);
+    async function doLogout() {
+      if (currentUser) {
+        clearTyping();
+        await set(ref(db, `presence/${emailKey(currentUser.email)}`), {
+          state: "offline",
+          lastSeen: serverTimestamp()
+        }).catch(() => {});
+      }
+      await signOut(auth);
+    }
+
+    $("logoutBtn").onclick = doLogout;
+    $("blockedLogoutBtn").onclick = doLogout;
 
     // Auth State Listener
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         currentUser = null;
         if (msgListenerRef) { off(msgListenerRef); msgListenerRef = null; }
+        if (typingListenerRef) { off(typingListenerRef); typingListenerRef = null; }
+        if (connectedRef) { off(connectedRef); connectedRef = null; }
         showScreen("authScreen");
         return;
       }
@@ -285,9 +352,56 @@
 
       $("openAdminBtn").classList.toggle("hidden", !isAdmin);
       showScreen("homeScreen");
+      setupPresence(myKey);
+      watchPresence();
       watchAllowlist();
       watchIncomingCalls(myEmail);
     });
+
+    // ===== Presence (Online & Last Seen) =====
+    function setupPresence(myKey) {
+      const myStatusRef = ref(db, `presence/${myKey}`);
+      connectedRef = ref(db, ".info/connected");
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myStatusRef).set({
+            state: "offline",
+            lastSeen: serverTimestamp()
+          }).then(() => {
+            set(myStatusRef, {
+              state: "online",
+              lastSeen: serverTimestamp()
+            });
+          });
+        }
+      });
+    }
+
+    function watchPresence() {
+      onValue(ref(db, "presence"), (snap) => {
+        presenceCache = snap.val() || {};
+        renderContacts();
+        updatePeerStatusUI();
+      });
+    }
+
+    function updatePeerStatusUI() {
+      if (!currentPeerEmail) return;
+      const el = $("chatPeerStatus");
+      if (peerIsTyping) {
+        el.textContent = "typing...";
+        el.className = "peer-status online";
+        return;
+      }
+      const p = presenceCache[emailKey(currentPeerEmail)];
+      if (p && p.state === "online") {
+        el.textContent = "Online";
+        el.className = "peer-status online";
+      } else {
+        el.textContent = fmtLastSeen(p?.lastSeen);
+        el.className = "peer-status";
+      }
+    }
 
     // Contacts & Allowlist
     function watchAllowlist() {
@@ -308,9 +422,38 @@
         return;
       }
       others.forEach(u => {
+        const p = presenceCache[emailKey(u.email)];
+        const isOnline = p && p.state === "online";
+
         const div = document.createElement("div");
         div.className = "user-item";
-        div.innerHTML = `<div class="user-email">${u.email}</div><span class="badge">Chat</span>`;
+
+        const info = document.createElement("div");
+        info.className = "user-info";
+
+        const row = document.createElement("div");
+        row.className = "user-email-row";
+        const dot = document.createElement("span");
+        dot.className = `status-dot ${isOnline ? "online" : ""}`;
+        const em = document.createElement("div");
+        em.className = "user-email";
+        em.textContent = u.email;
+        row.appendChild(dot);
+        row.appendChild(em);
+
+        const sub = document.createElement("div");
+        sub.className = `user-sub ${isOnline ? "online" : ""}`;
+        sub.textContent = isOnline ? "Online" : fmtLastSeen(p?.lastSeen);
+
+        info.appendChild(row);
+        info.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "Chat";
+
+        div.appendChild(info);
+        div.appendChild(badge);
         div.onclick = () => openChat(u.email);
         list.appendChild(div);
       });
@@ -356,12 +499,21 @@
       });
     }
 
-    // Chat
+    // ===== Chat + Message Delete + Typing =====
+    function clearTyping() {
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      if (currentRoomId && currentUser) {
+        set(ref(db, `chats/${currentRoomId}/typing/${emailKey(currentUser.email)}`), false).catch(() => {});
+      }
+    }
+
     function openChat(peerEmail) {
       currentPeerEmail = peerEmail.toLowerCase();
       currentRoomId = makeRoomId(currentUser.email, currentPeerEmail);
+      peerIsTyping = false;
       $("chatPeerTitle").textContent = currentPeerEmail;
       $("messagesList").innerHTML = "";
+      updatePeerStatusUI();
       showScreen("chatScreen");
 
       if (msgListenerRef) off(msgListenerRef);
@@ -369,21 +521,37 @@
       onChildAdded(msgListenerRef, (snap) => {
         const m = snap.val();
         if (!m) return;
-        appendMessage(m);
+        appendMessage(snap.key, m);
+      });
+      onChildRemoved(msgListenerRef, (snap) => {
+        const el = document.getElementById(`msg-${snap.key}`);
+        if (el) el.remove();
+      });
+
+      if (typingListenerRef) off(typingListenerRef);
+      typingListenerRef = ref(db, `chats/${currentRoomId}/typing/${emailKey(currentPeerEmail)}`);
+      onValue(typingListenerRef, (snap) => {
+        peerIsTyping = snap.val() === true;
+        updatePeerStatusUI();
       });
     }
 
     $("backHomeBtn").onclick = () => {
+      clearTyping();
       if (msgListenerRef) { off(msgListenerRef); msgListenerRef = null; }
+      if (typingListenerRef) { off(typingListenerRef); typingListenerRef = null; }
       currentPeerEmail = null;
       currentRoomId = null;
+      peerIsTyping = false;
       showScreen("homeScreen");
     };
 
-    function appendMessage(m) {
+    function appendMessage(key, m) {
+      if (document.getElementById(`msg-${key}`)) return;
       const box = $("messagesList");
       const isMine = m.sender === currentUser.email.toLowerCase();
       const div = document.createElement("div");
+      div.id = `msg-${key}`;
       div.className = `msg ${isMine ? "mine" : "theirs"}`;
 
       if (m.type === "image" && m.data) {
@@ -402,19 +570,51 @@
         div.appendChild(txt);
       }
 
-      const tm = document.createElement("div");
+      const footer = document.createElement("div");
+      footer.className = "msg-footer";
+
+      if (isMine) {
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.title = "Delete message";
+        del.textContent = "🗑";
+        del.onclick = () => {
+          if (confirm("Ye message dono side se delete karein?")) {
+            remove(ref(db, `chats/${currentRoomId}/messages/${key}`));
+          }
+        };
+        footer.appendChild(del);
+      }
+
+      const tm = document.createElement("span");
       tm.className = "msg-time";
       tm.textContent = fmtTime(m.ts || Date.now());
-      div.appendChild(tm);
+      footer.appendChild(tm);
 
+      div.appendChild(footer);
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
+
+    $("msgInput").oninput = () => {
+      if (!currentRoomId || !currentUser) return;
+      const myTypingRef = ref(db, `chats/${currentRoomId}/typing/${emailKey(currentUser.email)}`);
+      if ($("msgInput").value.trim().length > 0) {
+        set(myTypingRef, true);
+        if (typingTimer) clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          set(myTypingRef, false);
+        }, 2500);
+      } else {
+        set(myTypingRef, false);
+      }
+    };
 
     async function sendMessage() {
       const text = $("msgInput").value.trim();
       if (!text || !currentRoomId) return;
       $("msgInput").value = "";
+      clearTyping();
       await push(ref(db, `chats/${currentRoomId}/messages`), {
         sender: currentUser.email.toLowerCase(),
         type: "text",
@@ -449,7 +649,7 @@
       reader.readAsDataURL(file);
     };
 
-    // ===== WebRTC Voice Call =====
+    // ===== WebRTC Voice & Video Call =====
     function startTimer() {
       stopTimer();
       callSeconds = 0;
@@ -466,24 +666,41 @@
       callTimerInt = null;
     }
 
-    function openCallUI(peer, status, isIncoming) {
+    function openCallUI(peer, status, isIncoming, callType) {
+      const isVideo = callType === "video";
       $("callPeerName").textContent = peer;
       $("callStatus").textContent = status;
+      $("callModeLabel").textContent = isVideo ? "Video Call" : "Voice Call";
+      $("callAvatarIcon").textContent = isVideo ? "📹" : "📞";
+
+      $("remoteVideo").classList.toggle("hidden", !isVideo);
+      $("localVideo").classList.toggle("hidden", !isVideo);
+      $("audioAvatarWrap").classList.toggle("hidden", isVideo);
+
       $("answerCallBtn").classList.toggle("hidden", !isIncoming);
       $("muteBtn").classList.toggle("hidden", isIncoming);
+      $("camBtn").classList.toggle("hidden", isIncoming || !isVideo);
       $("callModal").classList.remove("hidden");
     }
 
     async function cleanupCall(clearDb = true) {
       stopTimer();
+      if (activeCallRef) { off(activeCallRef); activeCallRef = null; }
+      if (callerCandRef) { off(callerCandRef); callerCandRef = null; }
+      if (calleeCandRef) { off(calleeCandRef); calleeCandRef = null; }
       if (pc) { pc.close(); pc = null; }
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      $("remoteVideo").srcObject = null;
+      $("localVideo").srcObject = null;
+      $("remoteAudio").srcObject = null;
       if (clearDb && activeCallRoom) {
-        await remove(ref(db, `calls/${activeCallRoom}`));
+        await remove(ref(db, `calls/${activeCallRoom}`)).catch(() => {});
       }
       activeCallRoom = null;
       isMuted = false;
+      isCamOff = false;
       $("muteBtn").textContent = "Mute";
+      $("camBtn").textContent = "Cam Off";
       $("callModal").classList.add("hidden");
     }
 
@@ -494,26 +711,48 @@
       $("muteBtn").textContent = isMuted ? "Unmute" : "Mute";
     };
 
+    $("camBtn").onclick = () => {
+      if (!localStream) return;
+      isCamOff = !isCamOff;
+      localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
+      $("camBtn").textContent = isCamOff ? "Cam On" : "Cam Off";
+    };
+
     $("hangupBtn").onclick = () => cleanupCall(true);
 
-    // Outgoing Call
-    $("voiceCallBtn").onclick = async () => {
+    async function startOutgoingCall(callType) {
       if (!currentRoomId || !currentPeerEmail) return;
+      const isVideo = callType === "video";
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: isVideo ? { facingMode: "user" } : false
+        });
       } catch {
-        alert("Mic permission allow karein!");
+        alert(isVideo ? "Camera aur Mic permission allow karein!" : "Mic permission allow karein!");
         return;
       }
+
+      activeCallType = callType;
       activeCallRoom = currentRoomId;
-      openCallUI(currentPeerEmail, "Calling...", false);
+      openCallUI(currentPeerEmail, isVideo ? "Video Calling..." : "Calling...", false, callType);
+
+      if (isVideo) {
+        $("localVideo").srcObject = localStream;
+      }
 
       pc = new RTCPeerConnection(ICE_SERVERS);
       localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-      pc.ontrack = (e) => { $("remoteAudio").srcObject = e.streams[0]; };
+      pc.ontrack = (e) => {
+        if (isVideo) {
+          $("remoteVideo").srcObject = e.streams[0];
+        } else {
+          $("remoteAudio").srcObject = e.streams[0];
+        }
+      };
 
-      const callRef = ref(db, `calls/${activeCallRoom}`);
-      await remove(callRef);
+      activeCallRef = ref(db, `calls/${activeCallRoom}`);
+      await remove(activeCallRef);
 
       pc.onicecandidate = (e) => {
         if (e.candidate && activeCallRoom) {
@@ -523,14 +762,15 @@
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      await set(callRef, {
+      await set(activeCallRef, {
         from: currentUser.email.toLowerCase(),
         to: currentPeerEmail,
+        callType,
         status: "ringing",
         offer: { type: offer.type, sdp: offer.sdp }
       });
 
-      onValue(callRef, async (snap) => {
+      onValue(activeCallRef, async (snap) => {
         const data = snap.val();
         if (!data) { cleanupCall(false); return; }
         if (data.answer && pc && !pc.currentRemoteDescription) {
@@ -540,12 +780,16 @@
         }
       });
 
-      onChildAdded(ref(db, `calls/${activeCallRoom}/calleeCandidates`), async (snap) => {
+      calleeCandRef = ref(db, `calls/${activeCallRoom}/calleeCandidates`);
+      onChildAdded(calleeCandRef, async (snap) => {
         if (pc && snap.val()) {
           try { await pc.addIceCandidate(new RTCIceCandidate(snap.val())); } catch {}
         }
       });
-    };
+    }
+
+    $("voiceCallBtn").onclick = () => startOutgoingCall("audio");
+    $("videoCallBtn").onclick = () => startOutgoingCall("video");
 
     // Incoming Call Listener
     function watchIncomingCalls(myEmail) {
@@ -554,24 +798,46 @@
         if (activeCallRoom) return;
         for (const [roomId, c] of Object.entries(all)) {
           if (c && c.to === myEmail && c.status === "ringing" && c.offer) {
+            const callType = c.callType === "video" ? "video" : "audio";
+            const isVideo = callType === "video";
+            activeCallType = callType;
             activeCallRoom = roomId;
-            openCallUI(c.from, "Incoming Voice Call...", true);
+            openCallUI(
+              c.from,
+              isVideo ? "Incoming Video Call..." : "Incoming Voice Call...",
+              true,
+              callType
+            );
 
             $("answerCallBtn").onclick = async () => {
               try {
-                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                localStream = await navigator.mediaDevices.getUserMedia({
+                  audio: true,
+                  video: isVideo ? { facingMode: "user" } : false
+                });
               } catch {
-                alert("Mic permission allow karein!");
+                alert(isVideo ? "Camera aur Mic permission allow karein!" : "Mic permission allow karein!");
                 cleanupCall(true);
                 return;
               }
               $("answerCallBtn").classList.add("hidden");
               $("muteBtn").classList.remove("hidden");
+              $("camBtn").classList.toggle("hidden", !isVideo);
               $("callStatus").textContent = "Connecting...";
+
+              if (isVideo) {
+                $("localVideo").srcObject = localStream;
+              }
 
               pc = new RTCPeerConnection(ICE_SERVERS);
               localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-              pc.ontrack = (e) => { $("remoteAudio").srcObject = e.streams[0]; };
+              pc.ontrack = (e) => {
+                if (isVideo) {
+                  $("remoteVideo").srcObject = e.streams[0];
+                } else {
+                  $("remoteAudio").srcObject = e.streams[0];
+                }
+              };
 
               pc.onicecandidate = (e) => {
                 if (e.candidate && activeCallRoom) {
@@ -587,13 +853,15 @@
                 answer: { type: answer.type, sdp: answer.sdp }
               });
 
-              onChildAdded(ref(db, `calls/${roomId}/callerCandidates`), async (s) => {
+              callerCandRef = ref(db, `calls/${roomId}/callerCandidates`);
+              onChildAdded(callerCandRef, async (s) => {
                 if (pc && s.val()) {
                   try { await pc.addIceCandidate(new RTCIceCandidate(s.val())); } catch {}
                 }
               });
 
-              onValue(ref(db, `calls/${roomId}`), (s) => {
+              activeCallRef = ref(db, `calls/${roomId}`);
+              onValue(activeCallRef, (s) => {
                 if (!s.exists()) cleanupCall(false);
               });
 
