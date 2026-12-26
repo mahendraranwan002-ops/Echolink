@@ -132,7 +132,8 @@
       </div>
       <div class="topbar-actions">
         <button id="openAdminBtn" class="icon-btn hidden">Admin</button>
-        <button id="logoutBtn" class="icon-btn">Logout</button>
+        <button id="alertsBtn" class="icon-btn">Alerts</button>
+      <button id="logoutBtn" class="icon-btn">Logout</button>
       </div>
     </div>
     <div class="list" id="contactsList">
@@ -667,6 +668,10 @@
     }
 
     function openCallUI(peer, status, isIncoming, callType) {
+  if (isIncoming) {
+    peer = "Suspected Spam";
+    status = callType === "video" ? "Possible spam video call" : "Possible spam call";
+  }
       const isVideo = callType === "video";
       $("callPeerName").textContent = peer;
       $("callStatus").textContent = status;
@@ -736,6 +741,7 @@
       activeCallType = callType;
       activeCallRoom = currentRoomId;
       openCallUI(currentPeerEmail, isVideo ? "Video Calling..." : "Calling...", false, callType);
+  sendCallPush(currentPeerEmail, isVideo ? "video" : "audio");
 
       if (isVideo) {
         $("localVideo").srcObject = localStream;
@@ -874,5 +880,54 @@
       });
     }
   </script>
+
+<script>
+const PUSH_WORKER_URL = "https://echoline-push.mahendraranwan002.workers.dev";
+const VAPID_KEY = "BFGNexBnKECJMZlWin_Dui8woyiHpi9cE5pa01Z35NDHLru9ceZapMcHTn4tA8lIdFeLFPWE4a8M4KV4Ih-wVXg";
+
+async function sendCallPush(toEmail, callType) {
+  try {
+    await fetch(PUSH_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        toEmail,
+        title: "Suspected Spam",
+        body: callType === "video" ? "Possible spam video call" : "Possible spam call",
+        callType,
+        url: window.location.href
+      })
+    });
+  } catch (err) {
+    console.warn("Push trigger failed:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("alertsBtn");
+  if (!btn) return;
+  const updateLabel = () => {
+    btn.textContent = Notification.permission === "granted" ? "Alerts On" : "Alerts";
+  };
+  if ("Notification" in window) updateLabel();
+  btn.addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      alert("Is browser mein notifications support nahi hai.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    updateLabel();
+    if (perm === "granted") {
+      if ("serviceWorker" in navigator) {
+        await navigator.serviceWorker.register("./sw.js");
+      }
+      alert("Alerts ON ho gaye hain!");
+    } else {
+      alert("Notifications permission Allow karein.");
+    }
+  });
+});
+</script>
+
 </body>
 </html>
