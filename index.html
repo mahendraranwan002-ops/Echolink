@@ -929,5 +929,56 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+
+<div id="appLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#0b141a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;">
+  <h3 style="margin:0;font-weight:600;">Enter PIN</h3>
+  <input id="appLockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+    style="width:160px;padding:12px;font-size:24px;text-align:center;letter-spacing:8px;border-radius:10px;border:1px solid #334155;background:#111b21;color:#fff;outline:none;" />
+  <button id="appLockBtn" style="padding:10px 28px;border:none;border-radius:8px;background:#00a884;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Unlock</button>
+  <div id="appLockErr" style="color:#f87171;font-size:13px;min-height:18px;"></div>
+</div>
+<script>
+(() => {
+  const APP_PIN = "1234";
+  const overlay = document.getElementById("appLockOverlay");
+  const input = document.getElementById("appLockInput");
+  const btn = document.getElementById("appLockBtn");
+  const err = document.getElementById("appLockErr");
+
+  function lockApp() {
+    if (!overlay) return;
+    overlay.style.display = "flex";
+    input.value = "";
+    err.textContent = "";
+    setTimeout(() => input.focus(), 100);
+  }
+
+  function unlockApp() {
+    if (input.value === APP_PIN) {
+      overlay.style.display = "none";
+      err.textContent = "";
+    } else {
+      err.textContent = "Galat PIN";
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  btn.addEventListener("click", unlockApp);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") unlockApp();
+  });
+  input.addEventListener("input", () => {
+    if (input.value.length === APP_PIN.length) unlockApp();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) lockApp();
+  });
+
+  lockApp();
+})();
+</script>
+
 </body>
 </html>
