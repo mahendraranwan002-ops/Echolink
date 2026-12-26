@@ -240,7 +240,7 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    const ICE_SERVERS = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+    const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 
     // Helpers
     const $ = (id) => document.getElementById(id);
@@ -774,9 +774,7 @@ function appendMessage(key, m) {
       activeCallType = callType;
       activeCallRoom = currentRoomId;
       openCallUI(currentPeerEmail, isVideo ? "Video Calling..." : "Calling...", false, callType);
-  sendCallPush(currentPeerEmail, isVideo ? "video" : "audio");
-
-      if (isVideo) {
+if (isVideo) {
         $("localVideo").srcObject = localStream;
       }
 
@@ -803,11 +801,12 @@ function appendMessage(key, m) {
       await pc.setLocalDescription(offer);
       await set(activeCallRef, {
         from: currentUser.email.toLowerCase(),
-        to: currentPeerEmail,
+        to: (currentPeerEmail || "").toLowerCase().trim(),
         callType,
         status: "ringing",
         offer: { type: offer.type, sdp: offer.sdp }
       });
+        sendCallPush(currentPeerEmail.toLowerCase().trim(), isVideo ? "video" : "audio");
 
       onValue(activeCallRef, async (snap) => {
         const data = snap.val();
@@ -836,7 +835,7 @@ function appendMessage(key, m) {
         const all = snap.val() || {};
         if (activeCallRoom) return;
         for (const [roomId, c] of Object.entries(all)) {
-          if (c && c.to === myEmail && c.status === "ringing" && c.offer) {
+          if (c && (c.to || "").toLowerCase().trim() === (myEmail || "").toLowerCase().trim() && c.status === "ringing" && c.offer) {
             const callType = c.callType === "video" ? "video" : "audio";
             const isVideo = callType === "video";
             activeCallType = callType;
