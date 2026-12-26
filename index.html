@@ -133,6 +133,7 @@
         <span class="topbar-title" style="color:var(--accent);">EchoLine</span>
       </div>
       <div class="topbar-actions">
+                    <button id="clearChatBtn" class="icon-btn" title="Clear Chat">🗑️</button>
         <button id="openAdminBtn" class="icon-btn hidden">Admin</button>
         <button id="alertsBtn" class="icon-btn">Alerts</button>
       <button id="changePinBtn" class="icon-btn">PIN</button>
@@ -550,7 +551,35 @@
       showScreen("homeScreen");
     };
 
-    function appendMessage(key, m) {
+    
+    let clearConfirmTimer = null;
+    if ($("clearChatBtn")) {
+        $("clearChatBtn").onclick = async () => {
+            if (!currentRoomId) return;
+            const btn = $("clearChatBtn");
+            if (!clearConfirmTimer) {
+                btn.textContent = "Sure?";
+                btn.style.fontSize = "12px";
+                btn.style.color = "#ff5c5c";
+                clearConfirmTimer = setTimeout(() => {
+                    btn.textContent = "🗑️";
+                    btn.style.fontSize = "";
+                    btn.style.color = "";
+                    clearConfirmTimer = null;
+                }, 3000);
+                return;
+            }
+            clearTimeout(clearConfirmTimer);
+            clearConfirmTimer = null;
+            btn.textContent = "🗑️";
+            btn.style.fontSize = "";
+            btn.style.color = "";
+            await remove(ref(db, `chats/${currentRoomId}/messages`));
+            if ($("messagesList")) $("messagesList").innerHTML = "";
+        };
+    }
+
+function appendMessage(key, m) {
       if (document.getElementById(`msg-${key}`)) return;
       const box = $("messagesList");
       const isMine = m.sender === currentUser.email.toLowerCase();
@@ -577,7 +606,7 @@
       const footer = document.createElement("div");
       footer.className = "msg-footer";
 
-      if (isMine) {
+      {
         const del = document.createElement("button");
         del.className = "del-btn";
         del.title = "Delete message";
