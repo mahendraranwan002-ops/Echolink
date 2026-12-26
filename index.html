@@ -133,6 +133,7 @@
       <div class="topbar-actions">
         <button id="openAdminBtn" class="icon-btn hidden">Admin</button>
         <button id="alertsBtn" class="icon-btn">Alerts</button>
+      <button id="changePinBtn" class="icon-btn">PIN</button>
       <button id="logoutBtn" class="icon-btn">Logout</button>
       </div>
     </div>
@@ -931,52 +932,118 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 <div id="appLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#0b141a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;">
-  <h3 style="margin:0;font-weight:600;">Enter PIN</h3>
+  <h3 id="appLockTitle" style="margin:0;font-weight:600;">Enter PIN</h3>
   <input id="appLockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
     style="width:160px;padding:12px;font-size:24px;text-align:center;letter-spacing:8px;border-radius:10px;border:1px solid #334155;background:#111b21;color:#fff;outline:none;" />
-  <button id="appLockBtn" style="padding:10px 28px;border:none;border-radius:8px;background:#00a884;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Unlock</button>
+  <div style="display:flex;gap:10px;">
+    <button id="appLockBtn" style="padding:10px 28px;border:none;border-radius:8px;background:#00a884;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Unlock</button>
+    <button id="appLockCancelBtn" style="display:none;padding:10px 18px;border:1px solid #334155;border-radius:8px;background:#111b21;color:#fff;font-size:15px;cursor:pointer;">Cancel</button>
+  </div>
   <div id="appLockErr" style="color:#f87171;font-size:13px;min-height:18px;"></div>
 </div>
 <script>
 (() => {
-  const APP_PIN = "1234";
+  const PIN_KEY = "echoline_app_pin";
+  const getPin = () => localStorage.getItem(PIN_KEY) || "1234";
+
   const overlay = document.getElementById("appLockOverlay");
+  const title = document.getElementById("appLockTitle");
   const input = document.getElementById("appLockInput");
   const btn = document.getElementById("appLockBtn");
+  const cancelBtn = document.getElementById("appLockCancelBtn");
   const err = document.getElementById("appLockErr");
+  const changeBtn = document.getElementById("changePinBtn");
 
-  function lockApp() {
-    if (!overlay) return;
+  let mode = "unlock";
+  let tempPin = "";
+
+  function showOverlay(newMode) {
+    mode = newMode;
     overlay.style.display = "flex";
     input.value = "";
+    err.style.color = "#f87171";
     err.textContent = "";
+    if (mode === "unlock") {
+      title.textContent = "Enter PIN";
+      btn.textContent = "Unlock";
+      cancelBtn.style.display = "none";
+    } else if (mode === "verify_old") {
+      title.textContent = "Current PIN Daalein";
+      btn.textContent = "Next";
+      cancelBtn.style.display = "inline-block";
+    } else if (mode === "new_pin") {
+      title.textContent = "Naya 4-digit PIN";
+      btn.textContent = "Next";
+      cancelBtn.style.display = "inline-block";
+    } else if (mode === "confirm_pin") {
+      title.textContent = "PIN Confirm Karein";
+      btn.textContent = "Save PIN";
+      cancelBtn.style.display = "inline-block";
+    }
     setTimeout(() => input.focus(), 100);
   }
 
-  function unlockApp() {
-    if (input.value === APP_PIN) {
+  function submit() {
+    const val = input.value.trim();
+    if (mode === "unlock") {
+      if (val === getPin()) {
+        overlay.style.display = "none";
+        err.textContent = "";
+      } else {
+        err.textContent = "Galat PIN";
+        input.value = "";
+        input.focus();
+      }
+    } else if (mode === "verify_old") {
+      if (val === getPin()) {
+        showOverlay("new_pin");
+      } else {
+        err.textContent = "Purana PIN galat hai";
+        input.value = "";
+        input.focus();
+      }
+    } else if (mode === "new_pin") {
+      if (!/^\d{4}$/.test(val)) {
+        err.textContent = "Sirf 4 digit number daalein";
+        input.focus();
+        return;
+      }
+      tempPin = val;
+      showOverlay("confirm_pin");
+    } else if (mode === "confirm_pin") {
+      if (val !== tempPin) {
+        err.textContent = "Dono PIN match nahi hue";
+        input.value = "";
+        input.focus();
+        return;
+      }
+      localStorage.setItem(PIN_KEY, val);
+      tempPin = "";
       overlay.style.display = "none";
-      err.textContent = "";
-    } else {
-      err.textContent = "Galat PIN";
-      input.value = "";
-      input.focus();
+      alert("Naya PIN save ho gaya!");
     }
   }
 
-  btn.addEventListener("click", unlockApp);
+  btn.addEventListener("click", submit);
+  cancelBtn.addEventListener("click", () => {
+    tempPin = "";
+    overlay.style.display = "none";
+  });
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") unlockApp();
+    if (e.key === "Enter") submit();
   });
   input.addEventListener("input", () => {
-    if (input.value.length === APP_PIN.length) unlockApp();
+    if (mode === "unlock" && input.value.length === 4) submit();
   });
+  if (changeBtn) {
+    changeBtn.addEventListener("click", () => showOverlay("verify_old"));
+  }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) lockApp();
+    if (document.hidden) showOverlay("unlock");
   });
 
-  lockApp();
+  showOverlay("unlock");
 })();
 </script>
 
