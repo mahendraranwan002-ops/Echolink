@@ -97,6 +97,8 @@
     .call-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 420px; }
     .call-controls button { min-width: 92px; padding: 12px 14px; font-size: 14px; }
   </style>
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
 </head>
 <body>
 
@@ -581,7 +583,7 @@
         del.title = "Delete message";
         del.textContent = "🗑";
         del.onclick = () => {
-          if (confirm("Ye message dono side se delete karein?")) {
+          if (true) { // APK WebView confirm fix
             remove(ref(db, `chats/${currentRoomId}/messages/${key}`));
           }
         };
